@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key item tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#110f0c;--panel:#17140f;--line:#2c271f;--gold:#e7cf8f;--edge:#c6a65a;--green:#9fdcab;--blue:#8fc1f0;--dim:#8a8170;--muted:#a39a88;--ink:#ece6d8;--ic:60px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+body.obs{background:transparent}
+body.obs .bar{display:none}
+body.obs .card{background:rgba(17,15,12,.82)}
+button{font:inherit;color:inherit;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 20px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.bar b{font:700 18px/1 'Cormorant Garamond',serif;color:var(--gold)}
+.live{margin-left:auto}
+.live.on{color:var(--green)}
+.gear{padding:5px 12px;border-radius:6px;border:1px solid var(--line);background:#1c1913}
+.gear:hover{border-color:var(--edge)}
+#root{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;padding:16px 20px;align-items:start}
+body.one #root{grid-template-columns:minmax(0,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card.wide{grid-column:span 2}
+@media(max-width:760px){.card.wide{grid-column:auto}}
+body.one .card.wide{grid-column:auto}
+.card h2{margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;font-weight:600;color:var(--muted)}
+.card h2 span{font-weight:500}
+.big{font:700 28px/1.05 'Cormorant Garamond',serif;color:var(--gold);margin:0 0 2px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 6px}
+h3{margin:12px 0 6px;font-size:11px;font-weight:600;color:var(--muted)}
+.grid{display:flex;flex-wrap:wrap;gap:6px}
+.it{position:relative;width:var(--ic);height:var(--ic);border-radius:8px;background:#16140f;box-shadow:inset 0 0 0 1px #2f2a22}
+.it img{width:100%;height:100%;object-fit:contain;filter:grayscale(1) brightness(.5) opacity(.55)}
+.it.have{background:#2b2416;box-shadow:inset 0 0 0 1.5px var(--edge)}
+.it.have img,.it.part img{filter:none}
+.it.part{box-shadow:inset 0 0 0 1px #6b5a33}
+.it.reach{box-shadow:inset 0 0 0 1px #3d5a78}
+.it .n{position:absolute;right:3px;bottom:3px;padding:0 4px;border-radius:4px;background:rgba(0,0,0,.7);font-size:11px}
+.gate{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:7px;border:1px solid var(--line);margin-bottom:5px}
+.gate b{font-weight:600;color:var(--dim);white-space:nowrap;flex:none}
+.gate span{font-size:12px;color:var(--dim);text-align:right}
+.gate.open{background:#16261a;border-color:#3f6a48}
+.gate.open b,.gate.open span{color:var(--green)}
+.reg{border-top:1px solid var(--line)}
+.reg:first-of-type{border-top:0}
+.rh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;width:100%;padding:7px 0;border:0;background:none;text-align:left}
+.rh .nm{font-weight:500}
+.rh .nm.here::after{content:" · you are here";color:var(--gold);font-weight:400;font-size:12px}
+.rh .ct{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.rh .meter{grid-column:1/-1;height:4px;border-radius:2px;background:#26221b;overflow:hidden}
+.rh .meter i{display:block;height:100%;background:var(--edge)}
+.rh.done .nm{color:var(--dim)}
+.rh .lock{grid-column:1/-1;font-size:11px;color:var(--dim)}
+.locs{list-style:none;margin:0 0 8px;padding:0 0 0 4px}
+.reg{position:relative}
+.tip{display:none;position:absolute;left:0;right:0;top:100%;z-index:5;margin-top:-4px;padding:10px 12px;border-radius:8px;border:1px solid var(--edge);background:#1d1a14;box-shadow:0 8px 24px rgba(0,0,0,.6);font-size:12.5px}
+.rh:hover+.tip{display:block}
+.tip b{display:block;margin-bottom:4px;color:var(--gold);font-weight:600}
+.tip div{padding:2px 0}
+.tip .lk{color:var(--dim)}
+.tip .more{color:var(--muted)}
+.locs li{display:flex;gap:8px;padding:3px 0;font-size:12.5px}
+.locs li::before{content:"";flex:none;width:12px;height:12px;margin-top:3px;border-radius:3px;border:1px solid #4a4235}
+.locs li.ck{color:var(--dim)}
+.locs li.ck .lb{text-decoration:line-through}
+.locs li.ck::before{background:var(--edge);border-color:var(--edge)}
+.locs li.lk{color:var(--dim)}
+.stock{list-style:none;margin:4px 0 2px;padding:0}
+.locs .stock li{display:block;padding:1px 0 1px 10px;font-size:11.5px;color:var(--ink);border-left:1px solid #4a4235}
+.locs .stock li::before{content:none}
+.locs .stock li.bt{color:var(--dim);text-decoration:line-through}
+.locs .stock li.key{color:var(--gold);font-weight:600}
+.hint{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.hint:first-of-type{border-top:0}
+.hint img{width:36px;height:36px;object-fit:contain;flex:none}
+.hint .nm{font-weight:600}
+.hint .wh{font-size:12.5px;color:var(--muted)}
+.hint .wh b{color:var(--ink);font-weight:500}
+.hint .wh.ok b{color:var(--blue)}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row img{width:34px;height:34px;object-fit:contain}
+.row .nm{font-weight:600;color:var(--gold)}
+.row .when{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.last{display:flex;align-items:center;gap:12px}
+.last img{width:56px;height:56px;object-fit:contain}
+.last .nm{font:700 22px/1.1 'Cormorant Garamond',serif;color:var(--gold)}
+.empty{color:var(--muted);font-size:12.5px;margin:0}
+.wait{padding:40px 20px;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:12px;background:#17140f;color:var(--ink);padding:0;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.dlg h2{margin:0;font:700 22px/1 'Cormorant Garamond',serif;color:var(--gold)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+legend{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;padding:0}
+label{display:flex;align-items:center;gap:8px;font-size:14px}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;accent-color:#c6a65a}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{padding:5px 10px;border:1px solid var(--line);border-radius:6px}
+.seg label:has(input:checked){border-color:var(--edge);background:#2b2416}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.note{font-size:12px;color:var(--muted);margin:0}
+.note code{color:var(--ink)}
+.close{align-self:flex-end;padding:7px 16px;border-radius:6px;border:1px solid var(--edge);background:#2b2416}
+</style>
+</head>
+<body>
+<div class="bar"><b>Key item tracker</b><span id="seed"></span><span id="here"></span><span class="live" id="live">connecting...</span><button class="gear" id="gear" type="button">Options</button></div>
+<div id="root"><p class="wait">Waiting for the tracker in Elden Ring...</p></div>
+
+<dialog id="dlg">
+<form class="dlg" method="dialog" id="opts">
+<h2>Options</h2>
+<fieldset>
+<legend>Panels</legend>
+<label><input type="checkbox" id="p-items" name="panel" value="items"> Key items</label>
+<label><input type="checkbox" id="p-access" name="panel" value="access"> Access</label>
+<label><input type="checkbox" id="p-checks" name="panel" value="checks"> Check tracker</label>
+<label><input type="checkbox" id="p-hints" name="panel" value="hints"> Where to look</label>
+<label><input type="checkbox" id="p-history" name="panel" value="history"> History</label>
+<label><input type="checkbox" id="p-last" name="panel" value="last"> Last found</label>
+</fieldset>
+<fieldset>
+<legend>Spoilers on this page</legend>
+<div class="seg">
+<label><input type="radio" id="s-off" name="spoilers" value="off"> Off</label>
+<label><input type="radio" id="s-hints" name="spoilers" value="hints"> Area hints</label>
+<label><input type="radio" id="s-full" name="spoilers" value="full"> Full</label>
+</div>
+<label><input type="checkbox" id="o-reach" name="reach"> Show what's reachable and what blocks the rest</label>
+</fieldset>
+<fieldset>
+<legend>Check tracker</legend>
+<label><input type="checkbox" id="o-hidedone" name="hidedone"> Hide finished regions</label>
+<label><input type="checkbox" id="o-openhere" name="openhere"> Open the region you're in</label>
+</fieldset>
+<fieldset>
+<legend>Layout</legend>
+<div class="seg">
+<label><input type="radio" id="z-s" name="size" value="s"> Small icons</label>
+<label><input type="radio" id="z-m" name="size" value="m"> Medium</label>
+<label><input type="radio" id="z-l" name="size" value="l"> Large</label>
+</div>
+<label><input type="checkbox" id="o-one" name="one"> One column</label>
+</fieldset>
+<p class="note">Saved in this browser. For OBS, add <code>?obs</code> to the address for a transparent background; options set here still apply.</p>
+<button class="close" type="submit">Done</button>
+</form>
+</dialog>
+
+<script>
+{
+  const KEY = 'er-key-tracker-popout';
+  const defaults = { panels: ['items', 'access', 'checks', 'last'], spoilers: 'off', reach: false, hidedone: false, openhere: true, size: 'm', one: false };
+  let opts = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+  const params = new URLSearchParams(location.search);
+  // URL overrides, handy for OBS scenes: ?obs&panels=items,access&size=s&spoilers=off
+  if (params.get('panels')) opts.panels = params.get('panels').split(',');
+  if (params.get('size')) opts.size = params.get('size');
+  if (params.get('spoilers')) opts.spoilers = params.get('spoilers');
+  if (params.has('obs')) document.body.classList.add('obs');
+  const open = new Set();
+  let data = null;
+  let lastHtml = '';
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ago = t => { const s = Math.max(0, Date.now() / 1000 - t); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : Math.floor(s / 3600) + ' h ago'; };
+  const icon = c => `/icons/${encodeURIComponent(c)}.png`;
+  const on = p => opts.panels.includes(p);
+
+  const applyLayout = () => {
+    document.documentElement.style.setProperty('--ic', { s: '40px', m: '56px', l: '72px' }[opts.size] || '56px');
+    document.body.classList.toggle('one', !!opts.one);
+  };
+
+  const tile = k => {
+    const part = !k.have && k.owned > 0;
+    const cls = k.have ? 'have' : part ? 'part' : k.reachable ? 'reach' : '';
+    const n = k.copies > 1 ? `<span class="n">${esc(k.owned)}/${esc(k.copies)}</span>` : '';
+    return `<div class="it ${cls}" title="${esc(k.name)}"><img src="${icon(k.config)}" alt="${esc(k.name)}">${n}</div>`;
+  };
+  const group = (keys, g, title) => {
+    const list = keys.filter(k => k.group === g);
+    return list.length ? `<h3>${title}</h3><div class="grid">${list.map(tile).join('')}</div>` : '';
+  };
+
+  const items = st => {
+    const have = st.keys.filter(k => k.have).length;
+    return `<section class="card wide"><p class="big">Great Runes ${esc(st.runes_owned)} / ${esc(st.runes_needed)}</p>
+      <p class="sub">${have} of ${st.keys.length} key items</p>
+      ${group(st.keys, 'rune', 'Great Runes')}${group(st.keys, 'key', 'Key items')}${group(st.keys, 'dlc', 'Shadow of the Erdtree')}</section>`;
+  };
+
+  const access = st => `<section class="card"><h2>Access</h2>${st.gates.map(g =>
+    `<div class="gate ${g.open ? 'open' : ''}"><b>${g.open ? '●' : '○'} ${esc(g.label)}</b><span>${g.open ? 'open' : esc(g.detail)}</span></div>`).join('')}</section>`;
+
+  const checks = st => {
+    const done = st.regions.reduce((a, r) => a + r.checked, 0);
+    const total = st.regions.reduce((a, r) => a + r.total, 0);
+    let regs = st.regions.filter(r => !(opts.hidedone && r.checked === r.total));
+    const here = st.current_region;
+    regs = [...regs.filter(r => r.name === here), ...regs.filter(r => r.name !== here)];
+    const body = regs.map(r => {
+      const isOpen = open.has(r.name) || (opts.openhere && r.name === here);
+      const pct = r.total ? Math.round(r.checked / r.total * 100) : 0;
+      const lock = r.locked_by.length && r.checked < r.total ? `<span class="lock">${r.open ? r.open + ' open · ' : ''}more needs ${esc(r.locked_by.join(', '))}</span>` : '';
+      const stock = l => l.stock ? `<ul class="stock">${l.stock.map(it => `<li class="${it.bought ? 'bt' : ''} ${it.key ? 'key' : ''}">${esc(it.name)}</li>`).join('')}</ul>` : '';
+      const locs = isOpen ? `<ul class="locs">${r.locations.map(l => `<li class="${l.checked ? 'ck' : l.reachable ? '' : 'lk'}"><span><span class="lb">${esc(l.label)}</span>${stock(l)}</span></li>`).join('')}</ul>` : '';
+      const left = r.locations.filter(l => !l.checked).sort((a, b) => b.reachable - a.reachable);
+      const tip = !isOpen && left.length ? `<div class="tip" role="tooltip"><b>${left.length} still open</b>${left.slice(0, 18).map(l => `<div class="${l.reachable ? '' : 'lk'}">${esc(l.label)}</div>`).join('')}${left.length > 18 ? `<div class="more">...and ${left.length - 18} more. Click to see all.</div>` : ''}</div>` : '';
+      return `<div class="reg"><button type="button" class="rh ${r.checked === r.total ? 'done' : ''}" data-region="${esc(r.name)}" aria-expanded="${isOpen}">
+        <span class="nm ${r.name === here ? 'here' : ''}">${esc(r.name)}</span><span class="ct">${r.checked}/${r.total}</span>
+        <span class="meter"><i style="width:${pct}%"></i></span>${lock}</button>${tip}${locs}</div>`;
+    }).join('');
+    return `<section class="card"><h2>Check tracker <span>${done} of ${total} checked</span></h2>${body || '<p class="empty">Every region finished.</p>'}</section>`;
+  };
+
+  const hints = st => {
+    if (opts.spoilers === 'off') {
+      return `<section class="card"><h2>Where to look</h2><p class="empty">Spoilers are off on this page. Choose area hints or full spoilers in Options to see where the missing items are.</p></section>`;
+    }
+    const missing = st.keys.filter(k => !k.have);
+    const body = missing.map(k => {
+      const where = k.hints.length ? k.hints.map(h => `<div class="wh ${h.reachable ? 'ok' : ''}"><b>${esc(h.title)}</b> · ${esc(h.remaining)} left${h.detail ? '<br>' + esc(h.detail) : ''}${h.blocker ? '<br>' + esc(h.blocker) : ''}</div>`).join('')
+        : '<div class="wh">No hint for this item in the spoiler log</div>';
+      return `<div class="hint"><img src="${icon(k.config)}" alt=""><div><div class="nm">${esc(k.name)}${k.copies > 1 ? ' · ' + k.owned + '/' + k.copies : ''}</div>${where}</div></div>`;
+    }).join('');
+    return `<section class="card"><h2>Where to look <span>${opts.spoilers === 'full' ? 'full spoilers' : 'area hints'}</span></h2>${body || '<p class="empty">Every key item found.</p>'}</section>`;
+  };
+
+  const history = st => `<section class="card"><h2>History <span>this session</span></h2>${st.history.length
+    ? st.history.map(f => `<div class="row"><img src="${icon(f.config)}" alt=""><div><div class="nm">${esc(f.name)}</div>${f.region ? `<div class="sub" style="margin:0">${esc(f.region)}</div>` : ''}</div><span class="when">${ago(f.at)}</span></div>`).join('')
+    : '<p class="empty">Key items you pick up this session show up here.</p>'}</section>`;
+
+  const last = st => {
+    const f = st.history[0];
+    return `<section class="card"><h2>Last found</h2>${f
+      ? `<div class="last"><img src="${icon(f.config)}" alt=""><div><div class="nm">${esc(f.name)}</div><div class="sub" style="margin:0">${ago(f.at)}${f.region ? ' · ' + esc(f.region) : ''}</div></div></div>`
+      : '<p class="empty">Nothing picked up yet this session.</p>'}</section>`;
+  };
+
+  const panels = { items, access, checks, hints, history, last };
+  const order = ['items', 'access', 'last', 'checks', 'hints', 'history'];
+
+  const render = () => {
+    const st = data;
+    const live = document.getElementById('live');
+    if (!st) return;
+    live.textContent = st.status === 'live' ? '● live' : st.status === 'waiting' ? 'game at menu or loading' : 'loading seed...';
+    live.className = 'live' + (st.status === 'live' ? ' on' : '');
+    if (!st.keys) return;
+    document.getElementById('seed').textContent = 'seed ' + st.seed;
+    document.getElementById('here').textContent = st.current_region ? 'in ' + st.current_region : '';
+    const html = order.filter(on).map(p => panels[p](st)).join('') || '<p class="wait">No panels on. Open Options to pick some.</p>';
+    if (html !== lastHtml) {
+      document.getElementById('root').innerHTML = html;
+      lastHtml = html;
+    }
+  };
+
+  document.getElementById('root').addEventListener('click', e => {
+    const b = e.target.closest('[data-region]');
+    if (!b) return;
+    const name = b.dataset.region;
+    const isOpen = b.getAttribute('aria-expanded') === 'true';
+    if (isOpen) { open.delete(name); if (name === data?.current_region) opts.openhere = false; } else open.add(name);
+    render();
+  });
+
+  // Options dialog: fill from opts, save on every change.
+  const dlg = document.getElementById('dlg');
+  const form = document.getElementById('opts');
+  const fill = () => {
+    form.querySelectorAll('[name=panel]').forEach(c => c.checked = opts.panels.includes(c.value));
+    form.querySelectorAll('[name=spoilers]').forEach(r => r.checked = r.value === opts.spoilers);
+    form.querySelectorAll('[name=size]').forEach(r => r.checked = r.value === opts.size);
+    form.reach.checked = opts.reach;
+    form.hidedone.checked = opts.hidedone;
+    form.openhere.checked = opts.openhere;
+    form.one.checked = opts.one;
+  };
+  form.addEventListener('change', () => {
+    opts = {
+      panels: [...form.querySelectorAll('[name=panel]:checked')].map(c => c.value),
+      spoilers: form.querySelector('[name=spoilers]:checked')?.value || 'off',
+      size: form.querySelector('[name=size]:checked')?.value || 'm',
+      reach: form.reach.checked, hidedone: form.hidedone.checked, openhere: form.openhere.checked, one: form.one.checked,
+    };
+    localStorage.setItem(KEY, JSON.stringify(opts));
+    applyLayout();
+    poll(true);
+  });
+  document.getElementById('gear').addEventListener('click', () => { fill(); dlg.showModal(); });
+
+  let timer = null;
+  const poll = async (now) => {
+    clearTimeout(timer);
+    try {
+      const r = await fetch(`/state.json?spoilers=${encodeURIComponent(opts.spoilers)}&reach=${opts.reach ? 1 : 0}`, { cache: 'no-store' });
+      data = await r.json();
+      render();
+    } catch {
+      const live = document.getElementById('live');
+      live.textContent = 'game closed';
+      live.className = 'live';
+    }
+    timer = setTimeout(poll, 700);
+  };
+  applyLayout();
+  poll();
+  // Keep "x min ago" current even when nothing changes.
+  setInterval(() => { lastHtml = ''; render(); }, 30000);
+}
+</script>
+</body>
+</html>

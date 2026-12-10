@@ -1,0 +1,6 @@
+/target
+.env
+*.dll
+er_key_tracker.toml
+er_key_tracker_layout.ini
+er_key_tracker_debug.txt

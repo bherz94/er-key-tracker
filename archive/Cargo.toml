@@ -1,0 +1,20 @@
+[package]
+name = "er-archive"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Reads files from the player's own Elden Ring archives (Data*.bdt): used to show the game's item icons."
+
+[dependencies]
+anyhow = "1"
+num-bigint = "0.4"
+base64 = "0.22"
+aes = "0.8"
+ruzstd = "0.7"
+miniz_oxide = "0.8"
+texture2ddecoder = "0.1"
+png = "0.17"
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_System_LibraryLoader"] }
+
+[dev-dependencies]
+eldenring = { git = "https://github.com/vswarte/fromsoftware-rs", package = "eldenring" }

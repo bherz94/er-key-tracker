@@ -1,0 +1,10 @@
+[package]
+name = "er-tracker-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Prints the tracker view for a seed, without the game. For testing the logic."
+
+[dependencies]
+anyhow = "1"
+er-tracker-core = { path = "../core" }

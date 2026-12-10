@@ -1,0 +1,21 @@
+[package]
+name = "er-key-tracker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "In-game key item tracker overlay for the Elden Ring randomizer (load with Mod Engine 2 external_dlls)"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+anyhow = "1"
+eldenring = { git = "https://github.com/vswarte/fromsoftware-rs", package = "eldenring" }
+er-archive = { path = "../archive" }
+er-tracker-core = { path = "../core" }
+fromsoftware-shared = { git = "https://github.com/vswarte/fromsoftware-rs", package = "fromsoftware-shared" }
+hudhook = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+windows = { version = "0.58", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_LibraryLoader"] }
