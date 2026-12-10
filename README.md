@@ -26,6 +26,24 @@ cargo run -p er-tracker-cli -- F:\EldenRando\randomizer --own "Rusty Key,Morgott
 cargo build --release -p er-key-tracker
 ```
 
+## Download
+
+Ready-built zips are on the GitHub Releases page; `README.txt` inside explains the install.
+
+## Release (maintainers)
+
+CI (`.github/workflows/ci.yml`) tests and packages every push to `main`; the zip is kept as a build artifact.
+To publish a release, bump `version` in the root `Cargo.toml`, commit, then tag and push:
+
+```
+git tag v0.1.0
+git push origin main v0.1.0
+```
+
+`.github/workflows/release.yml` checks the tag matches `Cargo.toml`, builds, and attaches
+`er-key-tracker-<version>.zip` (DLL, `dist/README.txt`, license) to a GitHub Release.
+`scripts/package.ps1` makes the same zip locally in `target/package/`.
+
 ## Install
 
 1. Close Elden Ring, then copy `target/release/er_key_tracker.dll` to `<randomizer>/dll/`.

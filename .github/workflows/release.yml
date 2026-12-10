@@ -1,0 +1,45 @@
+name: Release
+
+# Push a tag matching the version in Cargo.toml, e.g.:
+#   git tag v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Build and package
+        id: pkg
+        shell: pwsh
+        run: ./scripts/package.ps1
+
+      - name: Check tag matches Cargo.toml
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_name }}" -ne "v${{ steps.pkg.outputs.version }}") {
+            throw "tag ${{ github.ref_name }} does not match Cargo.toml version ${{ steps.pkg.outputs.version }}"
+          }
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @"
+          Download **er-key-tracker-${{ steps.pkg.outputs.version }}.zip** below and follow README.txt inside.
+
+          Install in short: close Elden Ring, copy ``er_key_tracker.dll`` into the randomizer's ``dll`` folder, add it under Misc Options > "Add dll mod", then "Run with set seed".
+          "@
+          gh release create "${{ github.ref_name }}" "${{ steps.pkg.outputs.zip }}" --title "${{ github.ref_name }}" --notes $notes --verify-tag
